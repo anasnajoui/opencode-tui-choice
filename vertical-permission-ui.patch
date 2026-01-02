@@ -1,0 +1,76 @@
+diff --git a/packages/opencode/src/cli/cmd/tui/routes/session/permission.tsx b/packages/opencode/src/cli/cmd/tui/routes/session/permission.tsx
+index e3d5191..2ac2da2 100644
+--- a/packages/opencode/src/cli/cmd/tui/routes/session/permission.tsx
++++ b/packages/opencode/src/cli/cmd/tui/routes/session/permission.tsx
+@@ -239,14 +239,15 @@ function Prompt<const T extends Record<string, string>>(props: {
+   })
+ 
+   useKeyboard((evt) => {
+-    if (evt.name === "left" || evt.name == "h") {
++    // Changed: up/down navigation instead of left/right
++    if (evt.name === "up" || evt.name === "k") {
+       evt.preventDefault()
+       const idx = keys.indexOf(store.selected)
+       const next = keys[(idx - 1 + keys.length) % keys.length]
+       setStore("selected", next)
+     }
+ 
+-    if (evt.name === "right" || evt.name == "l") {
++    if (evt.name === "down" || evt.name === "j") {
+       evt.preventDefault()
+       const idx = keys.indexOf(store.selected)
+       const next = keys[(idx + 1) % keys.length]
+@@ -274,34 +275,36 @@ function Prompt<const T extends Record<string, string>>(props: {
+         {props.body}
+       </box>
+       <box
+-        flexDirection="row"
++        flexDirection="column"
+         flexShrink={0}
+-        gap={1}
++        gap={0}
+         paddingTop={1}
+         paddingLeft={2}
+         paddingRight={3}
+         paddingBottom={1}
+         backgroundColor={theme.backgroundElement}
+-        justifyContent="space-between"
+       >
+-        <box flexDirection="row" gap={1}>
+-          <For each={keys}>
+-            {(option) => (
+-              <box
++        {/* Changed: vertical list with selection indicator */}
++        <For each={keys}>
++          {(option) => (
++            <box flexDirection="row" gap={1} paddingTop={0} paddingBottom={0}>
++              <text fg={option === store.selected ? theme.warning : theme.textMuted} flexShrink={0}>
++                {option === store.selected ? "●" : " "}
++              </text>
++              <text
++                fg={option === store.selected ? theme.text : theme.textMuted}
++                backgroundColor={option === store.selected ? theme.backgroundMenu : undefined}
+                 paddingLeft={1}
+                 paddingRight={1}
+-                backgroundColor={option === store.selected ? theme.warning : theme.backgroundMenu}
+               >
+-                <text fg={option === store.selected ? theme.selectedListItemText : theme.textMuted}>
+-                  {props.options[option]}
+-                </text>
+-              </box>
+-            )}
+-          </For>
+-        </box>
+-        <box flexDirection="row" gap={2}>
++                {props.options[option]}
++              </text>
++            </box>
++          )}
++        </For>
++        <box flexDirection="row" gap={2} paddingTop={1}>
+           <text fg={theme.text}>
+-            {"⇆"} <span style={{ fg: theme.textMuted }}>select</span>
++            {"↑↓"} <span style={{ fg: theme.textMuted }}>select</span>
+           </text>
+           <text fg={theme.text}>
+             enter <span style={{ fg: theme.textMuted }}>confirm</span>
